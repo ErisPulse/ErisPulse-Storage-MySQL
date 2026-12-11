@@ -10,7 +10,7 @@ from ErisPulse.Core.storage import register_storage_backend
 
 from .mysql import MySQLConfig, MySQLDialect, MySQLStorage
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 register_storage_backend("mysql", MySQLStorage)
 

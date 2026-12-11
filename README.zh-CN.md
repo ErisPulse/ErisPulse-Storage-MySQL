@@ -1,4 +1,4 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
 
 <div align="center">
 
@@ -27,13 +27,13 @@
 pip install ErisPulse[mysql]
 ```
 
-extras 是本包的兼容入口，直接装包等价：
+框架 2.13+ 的 extras 是本包的兼容入口，直接装包等价：
 
 ```bash
 pip install ErisPulse-Storage-MySQL
 ```
 
-依赖 `ErisPulse>=2.13`、`aiomysql`、`cryptography`（MySQL 8 默认 `caching_sha2_password` 认证必需）。
+依赖 `ErisPulse>=2.12.1,<3`、`aiomysql`、`cryptography`（MySQL 8 默认 `caching_sha2_password` 认证必需）。框架 2.13+ 的 `ErisPulse[mysql]` 会拉取本包；2.12.x 下该 extras 直接安装客户端依赖。
 
 ## 启用
 

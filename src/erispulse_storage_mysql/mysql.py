@@ -13,7 +13,7 @@ ErisPulse MySQL 存储后端（aiomysql 异步原生实现）
 
 import warnings
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 from ErisPulse.Core.Bases.config_schema import BaseConfig
 from ErisPulse.Core.Bases.errors import StorageUnreachableError
@@ -63,16 +63,20 @@ class MySQLDialect(SQLDialect):
     def table_columns_sql(self, table_name: str) -> tuple[str, list[str]]:
         """{!--< internal-use >!--} information_schema 列举表现有列名"""
         return (
-            "SELECT column_name FROM information_schema.columns "
-            "WHERE table_schema = DATABASE() AND table_name = ?",
+            (
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = DATABASE() AND table_name = ?"
+            ),
             [table_name],
         )
 
     def has_table_sql(self, table_name: str) -> tuple[str, list[str]]:
         """{!--< internal-use >!--} information_schema 查询当前数据库"""
         return (
-            "SELECT table_name FROM information_schema.tables "
-            "WHERE table_schema = DATABASE() AND table_name = ?",
+            (
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_schema = DATABASE() AND table_name = ?"
+            ),
             [table_name],
         )
 
@@ -83,8 +87,10 @@ class MySQLDialect(SQLDialect):
     def has_index_sql(self, table: str, index: str) -> tuple[str, list[str]]:
         """{!--< internal-use >!--} information_schema 索引查询当前数据库"""
         return (
-            "SELECT index_name FROM information_schema.statistics "
-            "WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?",
+            (
+                "SELECT index_name FROM information_schema.statistics "
+                "WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?"
+            ),
             [table, index],
         )
 
@@ -97,7 +103,7 @@ class MySQLDialect(SQLDialect):
         """{!--< internal-use >!--} 连接级 LAST_INSERT_ID()"""
         return "SELECT LAST_INSERT_ID()"
 
-    _type_map: dict[str, str] = {
+    _type_map: ClassVar[dict[str, str]] = {
         "CLOB": "LONGTEXT",
         "NCLOB": "LONGTEXT",
     }
@@ -366,18 +372,18 @@ class MySQLStorage(_SingletonMixin, SQLStorageBase):
         if resource is not None:
             try:
                 resource.release(conn)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # 归还失败（连接状态未知）：直接丢弃，池侧按断连淘汰
                 try:
                     await conn.close()
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.debug(
                         i18n.t("core.storage.txn_conn_release_failed", error=e)
                     )
             return
         try:
             await conn.close()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.debug(i18n.t("core.storage.txn_conn_release_failed", error=e))
 
     # 事务控制
